@@ -48,6 +48,18 @@ jobs:
       - name: Prepare project and export preset
         run: |
           grep -q 'run/main_scene' project.godot || sed -i '/\[application\]/a run/main_scene="res://main.tscn"' project.godot
+          python3 - << 'PY'
+          import re
+          s = open('project.godot', encoding='utf-8').read()
+          key = 'textures/vram_compression/import_etc2_astc=true'
+          if 'import_etc2_astc' in s:
+              s = re.sub(r'textures/vram_compression/import_etc2_astc=.*', key, s)
+          elif '[rendering]' in s:
+              s = s.replace('[rendering]', '[rendering]\n' + key, 1)
+          else:
+              s += '\n[rendering]\n' + key + '\n'
+          open('project.godot', 'w', encoding='utf-8').write(s)
+          PY
           cat > export_presets.cfg << 'EOF'
           [preset.0]
 
